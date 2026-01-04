@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>師傅上門剪髮預約</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
+        <header class="bg-black text-white p-6 text-center">
+            <h1 class="text-2xl font-bold">專業上門剪髮</h1>
+            <p class="text-sm opacity-80">省時、方便、專業服務</p>
+        </header>
+
+        <div class="p-4">
+            <h2 class="text-lg font-bold mb-4">選擇服務</h2>
+            <div class="space-y-4">
+                <div class="border p-4 rounded-xl flex justify-between items-center bg-white shadow-sm">
+                    <div>
+                        <h3 class="font-bold">成人洗剪吹</h3>
+                        <p class="text-gray-500 text-sm">$350 | 約 60 分鐘</p>
+                    </div>
+                    <button onclick="openBooking('成人洗剪吹')" class="bg-blue-600 text-white px-4 py-2 rounded-lg">預約</button>
+                </div>
+                <div class="border p-4 rounded-xl flex justify-between items-center bg-white shadow-sm">
+                    <div>
+                        <h3 class="font-bold">長者優惠剪髮</h3>
+                        <p class="text-gray-500 text-sm">$150 | 約 30 分鐘</p>
+                    </div>
+                    <button onclick="openBooking('長者優惠剪髮')" class="bg-blue-600 text-white px-4 py-2 rounded-lg">預約</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="bookingForm" class="hidden p-4 border-t bg-gray-100">
+            <h2 id="selectedService" class="text-lg font-bold mb-4 text-blue-600"></h2>
+            <form id="haircutForm" class="space-y-4">
+                <input type="text" id="userName" placeholder="姓名" class="w-full p-3 rounded-lg border" required>
+                <input type="tel" id="userPhone" placeholder="WhatsApp 電話" class="w-full p-3 rounded-lg border" required>
+                <input type="date" id="bookDate" class="w-full p-3 rounded-lg border" required>
+                <select id="bookTime" class="w-full p-3 rounded-lg border" required>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="14:00">02:00 PM</option>
+                    <option value="16:00">04:00 PM</option>
+                </select>
+                <textarea id="address" placeholder="上門地址" class="w-full p-3 rounded-lg border" required></textarea>
+                <button type="button" onclick="sendWhatsApp()" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg">
+                    通過 WhatsApp 確認預約
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentService = "";
+
+        function openBooking(service) {
+            currentService = service;
+            document.getElementById('bookingForm').classList.remove('hidden');
+            document.getElementById('selectedService').innerText = "預約服務：" + service;
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        function sendWhatsApp() {
+            const name = document.getElementById('userName').value;
+            const phone = document.getElementById('userPhone').value;
+            const date = document.getElementById('bookDate').value;
+            const time = document.getElementById('bookTime').value;
+            const addr = document.getElementById('address').value;
+            
+            if(!name || !phone || !date || !addr) {
+                alert("請填好所有資料");
+                return;
+            }
+
+            // 你的 WhatsApp 電話 (記得改做你自己的)
+            const myPhone = "85212345678"; 
+            
+            const message = `你好！我想預約上門剪髮：%0A服務：${currentService}%0A姓名：${name}%0A日期：${date}%0A時間：${time}%0A地址：${addr}`;
+            
+            // 開啟 WhatsApp
+            window.open(`https://wa.me/${myPhone}?text=${message}`, '_blank');
+        }
+    </script>
+</body>
+</html>
