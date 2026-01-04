@@ -1,90 +1,136 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>師傅上門剪髮預約</title>
+    <title>上門剪髮系統</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .active-card { border: 2px solid #2563eb; background: #eff6ff; }
     </style>
 </head>
-<body class="bg-gray-50">
-    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
-        <header class="bg-black text-white p-6 text-center">
-            <h1 class="text-2xl font-bold">專業上門剪髮</h1>
-            <p class="text-sm opacity-80">省時、方便、專業服務</p>
-        </header>
+<body class="bg-gray-50 pb-10">
+    <header class="bg-blue-600 text-white p-5 text-center shadow-md">
+        <h1 class="text-xl font-black">PRO HAIR HK</h1>
+        <p class="text-xs">專業師傅 · 上門服務</p>
+    </header>
 
-        <div class="p-4">
-            <h2 class="text-lg font-bold mb-4">選擇服務</h2>
-            <div class="space-y-4">
-                <div class="border p-4 rounded-xl flex justify-between items-center bg-white shadow-sm">
-                    <div>
-                        <h3 class="font-bold">成人洗剪吹</h3>
-                        <p class="text-gray-500 text-sm">$350 | 約 60 分鐘</p>
-                    </div>
-                    <button onclick="openBooking('成人洗剪吹')" class="bg-blue-600 text-white px-4 py-2 rounded-lg">預約</button>
-                </div>
-                <div class="border p-4 rounded-xl flex justify-between items-center bg-white shadow-sm">
-                    <div>
-                        <h3 class="font-bold">長者優惠剪髮</h3>
-                        <p class="text-gray-500 text-sm">$150 | 約 30 分鐘</p>
-                    </div>
-                    <button onclick="openBooking('長者優惠剪髮')" class="bg-blue-600 text-white px-4 py-2 rounded-lg">預約</button>
-                </div>
+    <div class="max-w-md mx-auto p-4 space-y-6">
+        <section id="memberArea" class="bg-white p-4 rounded-2xl shadow-sm border">
+            <h2 class="font-bold text-gray-700 mb-2">會員狀態</h2>
+            <div id="memberInfo">
+                <p class="text-sm text-gray-500">登記成為會員，即享 9 折優惠</p>
+                <button onclick="registerMember()" class="mt-2 text-blue-600 font-bold text-sm">立即登記 ></button>
             </div>
-        </div>
+        </section>
 
-        <div id="bookingForm" class="hidden p-4 border-t bg-gray-100">
-            <h2 id="selectedService" class="text-lg font-bold mb-4 text-blue-600"></h2>
-            <form id="haircutForm" class="space-y-4">
-                <input type="text" id="userName" placeholder="姓名" class="w-full p-3 rounded-lg border" required>
-                <input type="tel" id="userPhone" placeholder="WhatsApp 電話" class="w-full p-3 rounded-lg border" required>
-                <input type="date" id="bookDate" class="w-full p-3 rounded-lg border" required>
-                <select id="bookTime" class="w-full p-3 rounded-lg border" required>
-                    <option value="10:00">10:00 AM</option>
-                    <option value="14:00">02:00 PM</option>
-                    <option value="16:00">04:00 PM</option>
-                </select>
-                <textarea id="address" placeholder="上門地址" class="w-full p-3 rounded-lg border" required></textarea>
-                <button type="button" onclick="sendWhatsApp()" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg">
-                    通過 WhatsApp 確認預約
-                </button>
-            </form>
-        </div>
+        <section>
+            <h2 class="font-bold text-gray-700 mb-3 text-lg">選擇師傅</h2>
+            <div id="stylistList" class="grid grid-cols-1 gap-3">
+                <p class="text-center text-gray-400 py-10">正在載入師傅清單...</p>
+            </div>
+        </section>
+
+        <section id="bookingSection" class="bg-white p-5 rounded-3xl shadow-lg space-y-4">
+            <h2 class="font-bold text-lg">預約資料</h2>
+            <input type="text" id="custName" placeholder="聯絡人姓名" class="w-full p-4 bg-gray-100 rounded-xl border-none">
+            <input type="tel" id="custPhone" placeholder="WhatsApp 電話" class="w-full p-4 bg-gray-100 rounded-xl border-none">
+            <input type="date" id="bookDate" class="w-full p-4 bg-gray-100 rounded-xl border-none">
+            
+            <div class="p-4 bg-blue-50 rounded-2xl">
+                <p class="text-sm text-blue-800">預計總額：</p>
+                <p id="displayPrice" class="text-3xl font-black text-blue-600">$0</p>
+            </div>
+
+            <button onclick="submitBooking()" class="w-full bg-blue-600 text-white font-bold py-4 rounded-2xl shadow-lg active:scale-95 transition-all">
+                確認預約 (發送 WhatsApp)
+            </button>
+        </section>
     </div>
 
     <script>
-        let currentService = "";
+        // 【請在此處填入你的 Apps Script URL】
+        const API_URL = "https://script.google.com/macros/s/AKfycbz9nJldRVZ-CfDupzwoA7L2PaBvbGBlti7D4sOXQQtFz8UbSm58h1eGR1Nv3mPv9N7Z/exec";
+        
+        let selectedStylist = null;
+        let isMember = localStorage.getItem('isMember') === 'true';
 
-        function openBooking(service) {
-            currentService = service;
-            document.getElementById('bookingForm').classList.remove('hidden');
-            document.getElementById('selectedService').innerText = "預約服務：" + service;
-            window.scrollTo(0, document.body.scrollHeight);
+        // 1. 初始化讀取 Excel 數據
+        async function fetchStylists() {
+            try {
+                const response = await fetch(API_URL);
+                const stylists = await response.json();
+                const listDiv = document.getElementById('stylistList');
+                listDiv.innerHTML = "";
+
+                stylists.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white p-4 rounded-xl border flex justify-between items-center cursor-pointer";
+                    card.onclick = () => selectStylist(s, card);
+                    card.innerHTML = `
+                        <div>
+                            <p class="font-bold text-gray-800">${s.name} <span class="text-xs font-normal text-blue-500">[${s.level}]</span></p>
+                            <p class="text-sm text-gray-400">目前狀態: ${s.status}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-lg">$${s.price}</p>
+                        </div>
+                    `;
+                    listDiv.appendChild(card);
+                });
+            } catch (e) {
+                console.error("載入失敗", e);
+            }
         }
 
-        function sendWhatsApp() {
-            const name = document.getElementById('userName').value;
-            const phone = document.getElementById('userPhone').value;
-            const date = document.getElementById('bookDate').value;
-            const time = document.getElementById('bookTime').value;
-            const addr = document.getElementById('address').value;
+        function selectStylist(stylist, element) {
+            selectedStylist = stylist;
+            document.querySelectorAll('#stylistList > div').forEach(el => el.classList.remove('active-card'));
+            element.classList.add('active-card');
             
-            if(!name || !phone || !date || !addr) {
-                alert("請填好所有資料");
+            let finalPrice = stylist.price;
+            if(isMember) finalPrice *= 0.9;
+            document.getElementById('displayPrice').innerText = "$" + finalPrice;
+        }
+
+        function registerMember() {
+            const name = prompt("請輸入您的姓名：");
+            if(name) {
+                localStorage.setItem('isMember', 'true');
+                localStorage.setItem('memberName', name);
+                location.reload();
+            }
+        }
+
+        async function submitBooking() {
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            const date = document.getElementById('bookDate').value;
+
+            if(!selectedStylist || !name || !phone || !date) {
+                alert("請填寫所有欄位並選擇師傅！");
                 return;
             }
 
-            // 你的 WhatsApp 電話 (記得改做你自己的)
-            const myPhone = "85212345678"; 
-            
-            const message = `你好！我想預約上門剪髮：%0A服務：${currentService}%0A姓名：${name}%0A日期：${date}%0A時間：${time}%0A地址：${addr}`;
-            
-            // 開啟 WhatsApp
-            window.open(`https://wa.me/${myPhone}?text=${message}`, '_blank');
+            const payload = { name, phone, date, stylist: selectedStylist.name };
+
+            // A. 寫入 Excel 後台
+            fetch(API_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(payload)
+            });
+
+            // B. 同時開啟 WhatsApp 通知師傅
+            const whatsappMsg = `【新預約訂單】%0A師傅：${selectedStylist.name}%0A客戶：${name}%0A電話：${phone}%0A日期：${date}%0A金額：${document.getElementById('displayPrice').innerText}`;
+            window.open(`https://wa.me/85212345678?text=${whatsappMsg}`); // 換成師傅電話
         }
+
+        if(isMember) {
+            document.getElementById('memberInfo').innerHTML = `<p class="text-blue-600 font-bold">歡迎您，${localStorage.getItem('memberName')}！(已自動應用 9 折)</p>`;
+        }
+
+        fetchStylists();
     </script>
 </body>
 </html>
